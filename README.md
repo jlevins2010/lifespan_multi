@@ -100,5 +100,13 @@ Loads postSCVI_ATAC_preclean1.h5ad from the previous script, and the PEAKVI mode
 
 ***Apptainer container used: snapatac_cuda_version1.sif, Docker container: https://hub.docker.com/r/p4rkerw/scvi-tools_py3.11-cu11-runtime-latest-snapatac2/tags (with jupyter/nbconvert and notebook subsequently installed via Apptainer).***
 
+**m04b_ATAC_merge_train.py**
+Takes the integrated 
+***Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags***
+
+**m05_ATAC_merge_integrate_clean1.py**
+Loads Sample_demographics.csv and postSCVI_ATAC_preclean1.h5ad, runs Leiden clustering (clusters_peakvi, resolution=1.0) and plots UMAPs for PrepType, study, SOLO, type, Amulet_doublet, and clusters_peakvi, computes per-cluster sample proportions and SOLO / Amulet_doublet doublet fractions with stacked bar plots, flags clusters and removes clusters (40, 38, 41, 7, 22, 31, and 37) due to high doublet count (> 50% SOLO doublets or > % Amulet doublets). Writes output as postSCVI_ATAC_postclean1.h5ad.
+***Apptainer container used: spatial_version3.sif, Docker container: https://hub.docker.com/r/10jll/spatial/tags***
+
 
 
