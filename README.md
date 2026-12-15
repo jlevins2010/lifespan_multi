@@ -58,6 +58,9 @@ Imports snATAC fragment files listed in Sample_demographics.csv into SnapATAC2 (
 **m02_ATAC_filter.py**
 Filters SnapATAC2.h5ad objects using per-sample cutoffs (min_frags, min_tsse, max_frags derived from examining output from plotting TSSE and fragment size), selects features with hg38-blacklist.bed, exports filtered barcodes (*_snapBarcodes.csv), copies Cell Ranger per_barcode_metrics.csv files, builds *_singlecell.csv Amulet input tables marking SnapATAC2-called barcodes. *Apptainer container used: snapatac_cuda_version1.sif, Docker container: https://hub.docker.com/r/p4rkerw/scvi-tools_py3.11-cu11-runtime-latest-snapatac2/tags (with jupyter/nbconvert and notebook subsequently installed via Apptainer).*
 
+**m02b_ATAC_QC.py**
+Plots per sample QC violin plots-- **Supplementary Figure 1d**-- for all ATAC samples. *Apptainer container used: snapatac_cuda_version1.sif, Docker container: https://hub.docker.com/r/p4rkerw/scvi-tools_py3.11-cu11-runtime-latest-snapatac2/tags (with jupyter/nbconvert and notebook subsequently installed via Apptainer).*
+
 ### Doublet Annotation
 **m03_ATAC_annotate_Doublets.py**
 Reads filtered SnapATAC2 .h5ad files (01_filtered/), annotates Amulet_doublet (singlet/doublet) from Amulet multiplet IDs and SOLO status for MultiOme samples from SOLO doublet barcode files (_soloBarCodes.csv, marking non-MultiOme samples as Not_measured), adds study, sample, and PrepType annotations, writes annotated .h5ad files. Annotated doublets are not removed at this step, just marked. *Apptainer container used: snapatac_cuda_version1.sif, Docker container: https://hub.docker.com/r/p4rkerw/scvi-tools_py3.11-cu11-runtime-latest-snapatac2/tags (with jupyter/nbconvert and notebook subsequently installed via Apptainer).*
