@@ -83,6 +83,22 @@ Filters SnapATAC2.h5ad objects using per-sample cutoffs (min_frags, min_tsse, ma
 
 ***Apptainer container used: snapatac_cuda_version1.sif, Docker container: https://hub.docker.com/r/p4rkerw/scvi-tools_py3.11-cu11-runtime-latest-snapatac2/tags (with jupyter/nbconvert and notebook subsequently installed via Apptainer).***
 
+### Doublet Annotation
+**m03_ATAC_annotate_Doublets.py**
+Reads filtered SnapATAC2 .h5ad files (01_filtered/), annotates Amulet_doublet (singlet/doublet) from Amulet multiplet IDs and SOLO status for MultiOme samples from SOLO doublet barcode files (_soloBarCodes.csv, marking non-MultiOme samples as Not_measured), adds study, sample, and PrepType annotations, writes annotated .h5ad files. Annotated doublets are not removed at this step, just marked.
+
+***Apptainer container used: snapatac_cuda_version1.sif, Docker container: https://hub.docker.com/r/p4rkerw/scvi-tools_py3.11-cu11-runtime-latest-snapatac2/tags (with jupyter/nbconvert and notebook subsequently installed via Apptainer).***
+
+### Integrate
+**m04a_ATAC_merge_integrate_prepare1.py**
+Copies doublet-annotated snATAC .h5ad files into a working directory, builds a SnapATAC2 AnnDataSet (preSCVI_w_doublets_data.h5ads), selects features with hg38-blacklist.bed, assigns unique cell IDs and transfers Amulet_doublet, SOLO, PrepType, study, and type metadata, filters features expressed in at least 1% of cells, writes postSCVI_ATAC_preclean1.h5ad, and trains a PEAKVI model (n_latent=30, 2 encoder/decoder layers, batch_key="sample", categorical covariates study and PrepType). 
+
+***Apptainer container used: snapatac_cuda_version1.sif, Docker container: https://hub.docker.com/r/p4rkerw/scvi-tools_py3.11-cu11-runtime-latest-snapatac2/tags (with jupyter/nbconvert and notebook subsequently installed via Apptainer).***
+
+**m04b_ATAC_merge_train.py**
+Loads postSCVI_ATAC_preclean1.h5ad from the previous script, and the PEAKVI model, runs iterative PEAKVI training/checkpointing (from m04a_ATAC_merge_integrate_prepare1.py), saves the model to all_snATAC_with_doublets_human_preclean1/, plots the training ELBO curve, stores X_peakvi in adata.obsm, computes neighbors and UMAP colored by PrepType, study, and type, and writes the updated postSCVI_ATAC_preclean1.h5ad
+
+***Apptainer container used: snapatac_cuda_version1.sif, Docker container: https://hub.docker.com/r/p4rkerw/scvi-tools_py3.11-cu11-runtime-latest-snapatac2/tags (with jupyter/nbconvert and notebook subsequently installed via Apptainer).***
 
 
 
