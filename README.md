@@ -16,7 +16,7 @@ Assembles the h5 ambient RNA corrected matricies from cellbender into an anndata
 
 Apptainer container used: scvi_b200_version1.sif
 
-p02_multiOme_doublet_removal_PARCC.ipynb
+**p02_multiOme_doublet_removal_PARCC.ipynb**
 Using the output from p01_multiOme_snRNAseq.ipynb, we used SOLO to identify doublet cells. These cells were not excluded, just marked at this stage. This is performed for each sample independently. Run with a b200 GPU.
 
 Apptainer container used: scvi_b200_version1.sif
