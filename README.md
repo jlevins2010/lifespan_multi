@@ -103,3 +103,7 @@ Loads merged_postMultiVI_human.h5ad, runs Leiden clustering (clusters_multivi, r
 
 **m01_multiVI_integrate_part3b_PARCC.py**
 Loads merged_postMultiVI_V3_human_filtered.h5ad and merged_preMultiVI_human.h5ad, subsets the original object to shared cell barcodes (shared_obs_names), aligns and copies .obsm matrices from the filtered object onto adata_original, plots kidney lineage marker UMAPs (NPC, Int, Stro, Endo, PT, IC), prints sample counts, and writes merged_postMultiVI_V3_human_filtered_final.h5ad.  ***Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags***
+
+### Export to R
+
+### Gene/Chromatin Changes
