@@ -57,4 +57,17 @@ Using the reintegrated data from p06_multiOme_integrate_2_PARCC.ipynb, we again 
 Apptainer container used: spatial_version3.sif, Docker container: https://hub.docker.com/r/10jll/spatial/tags
 
 **p08_RNA_merge_annotate.ipynb**
+Takes the cleaned, SCVI-integrated human snRNA dataset from p07_RNA_merge_integrate_clean2.ipynb, this script, runs Leiden clustering (resolution = 2.0), inspects UMAPs for metadata and canonical kidney cell-type markers along with Wilcoxon rank-genes marker tables, removes three unwanted clusters (10, 26, and 56) which lack cell specific markers and are marked by only mitochondrial genes, indicating dead cells or empty droplets. This then assigns broad cellType_RNA labels. The script then recomputes neighbors/UMAP/Leiden on X_scvi, and saves the annotated dataset (postSCVI_snRNA_annotated_human.h5ad).
+
+Apptainer container used: spatial_version3.sif, Docker container: https://hub.docker.com/r/10jll/spatial/tags
+
+### Fetal Trajectory Analysis
+**v01_STAR_solo.py**
+This is a wrapper script for aligning with STAR!
+Runs STAR (--soloFeatures Gene Velocyto --soloType CB_UMI_Simple --soloUMIlen 12 --soloCellFilter None) against a STAR genome index and MultiOme barcode whitelist to generate gene and spliced/unspliced/ambiguous RNA velocity matrices for fetal samples (FK4, FK26, HK3049, HK3492, HK3478, HK3524, HK3526).   
+
+**v02_import_scVelo.py**
+Imports STARsolo gene and Velocyto matrices (spliced, unspliced, ambiguous) for the fetal samples from v01_STAR_solo.py, subsets cells to CellBender output cell barcodes (stripping and restoring -1 suffixes), writes per-sample *_scv.h5ad files with spliced/unspliced proportion plots, and concatenates them into a single object for further testing.  
+
+Apptainer container used: cellrank_version2.sif, Docker container: https://hub.docker.com/r/10jll/cellrank2/tags
 
