@@ -161,15 +161,15 @@ except Exception as e:
     print(f"An error occurred: {e}")
 
 
-# try:
-#     snap.tl.macs3(filtered_anndata[0], groupby= PEAKVI_CLUSTERS_KEY)
-#     peaks = snap.tl.merge_peaks(filtered_anndata[0].uns['macs3'], snap.genome.hg38)
-#     peak_mat = snap.pp.make_peak_matrix(filtered_anndata[0], use_rep=peaks['Peaks'])
-#     print(peak_mat)
-#     peak_mat.write_h5ad(output_file)
-# except Exception as e:
-#     print(f"An error occurred: {e}")
-# 
+try:
+     snap.tl.macs3(filtered_anndata[0], groupby= PEAKVI_CLUSTERS_KEY)
+     peaks = snap.tl.merge_peaks(filtered_anndata[0].uns['macs3'], snap.genome.hg38)
+     peak_mat = snap.pp.make_peak_matrix(filtered_anndata[0], use_rep=peaks['Peaks'])
+     print(peak_mat)
+     peak_mat.write_h5ad(output_file)
+except Exception as e:
+     print(f"An error occurred: {e}")
+ 
 
 # In[15]:
 
