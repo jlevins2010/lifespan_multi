@@ -34,24 +34,24 @@ Using the input from p02_multiOme_doublet_removal.ipynb, We take annotations fro
 Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags
 
 ### Integration
-**p04_multiOme_merge_PARCC.ipynb**
+**p04_multiOme_merge.ipynb**
 
 All RNA samples from p03_multiOme_doublet_amulet.ipynb are merged and integrated using SCVI. In short, we use a model with 3 layers, 30 latent variables and covariates of sample, study (location of preparation), PrepType (multiOme or snRNAseq), total_counts and pct_counts_mt. Run with a GPU.
 
 Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags
 
-**p05_RNA_merge_integrate_clean1_PARCC.ipynb**
+**p05_RNA_merge_integrate_clean1.ipynb**
 
 The integrated dataset from p04_multiOme_merge_PARCC.ipynb is cleaned by using the following method: leiden clusters that are comprised of >~90% of a single sample, have >50% SOLO doublets, or >30% amulet doublets are removed. 
 
 Apptainer container used: spatial_version3.sif, Docker container: https://hub.docker.com/r/10jll/spatial/tags
 
-**p06_multiOme_integrate_2_PARCC.ipynb**
+**p06_multiOme_integrate_2.ipynb**
 Using the integrated dataset from p05_RNA_merge_integrate_clean1_PARCC.ipynb, the data is re-integrated with SCVI using a model with 3 layers, 30 latent variables and covariates of sample, study (location of preparation), PrepType (multiOme or snRNAseq), total_counts and pct_counts_mt. Run with a GPU.
 
 Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags
 
-**p07_RNA_merge_integrate_clean2_PARCC.ipynb**
+**p07_RNA_merge_integrate_clean2.ipynb**
 Using the reintegrated data from p06_multiOme_integrate_2_PARCC.ipynb, we again perform the same cluster based cleaning from p05, however, after this we remove any remaining cells with a SOLO or amulet doublet annotation. 
 
 Apptainer container used: spatial_version3.sif, Docker container: https://hub.docker.com/r/10jll/spatial/tags
