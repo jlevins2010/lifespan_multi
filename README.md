@@ -101,7 +101,7 @@ Loads postSCVI_ATAC_preclean1.h5ad from the previous script, and the PEAKVI mode
 ***Apptainer container used: snapatac_cuda_version1.sif, Docker container: https://hub.docker.com/r/p4rkerw/scvi-tools_py3.11-cu11-runtime-latest-snapatac2/tags (with jupyter/nbconvert and notebook subsequently installed via Apptainer).***
 
 **m04b_ATAC_merge_train.py**
-Takes the integrated 
+Loads postSCVI_ATAC_preclean1.h5ad, incrementally trains/loads a PEAKVI model and continues to train it, plots the ELBO curve, computes X_peakvi latent embeddings, runs neighbors and UMAP (PrepType, study, type), and writes the updated postSCVI_ATAC_preclean1.h5ad.
 ***Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags***
 
 **m05_ATAC_merge_integrate_clean1.py**
