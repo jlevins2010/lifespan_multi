@@ -24,9 +24,7 @@ Assembles the h5 ambient RNA corrected matricies from cellbender into an anndata
 Using the output from p01_multiOme_snRNAseq.ipynb, we used SOLO to identify doublet cells. These cells were not excluded, just marked at this stage. This is performed for each sample independently. Run with a b200 GPU. ***Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags***
 
 **p03_multiOme_doublet_amulet.ipynb**
-Using the input from p02_multiOme_doublet_removal.ipynb, We take annotations from amulet (done by atac preprocessing step p02_multiOme_doublet_removal_PARCC.ipynb) and map them over to the snRNAcells with the same barcode. This can only be done for paired snRNA/snATAC seq samples. 
-
-***Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags***
+Using the input from p02_multiOme_doublet_removal.ipynb, We take annotations from amulet (done by atac preprocessing step p02_multiOme_doublet_removal_PARCC.ipynb) and map them over to the snRNAcells with the same barcode. This can only be done for paired snRNA/snATAC seq samples. ***Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags***
 
 ### Integration
 **p04_multiOme_merge.ipynb**
@@ -88,5 +86,5 @@ Loads Sample_demographics.csv and post_SCVI_clean2.h5ad, runs Leiden clustering 
 Loads Sample_demographics.csv and postPeakVI_barcodes_human.csv, subsets the backed SnapATAC2 AnnDataSet preSCVI_w_doublets_data.h5ads to postSCVI_final_data.h5ads, attaches clusters_peakvi (PEAKVI_CLUSTERS_KEY) to filtered_anndata[0].obs, computes and writes an hg38 gene accessibility matrix (697,857 × 60,606) to postSCVI_geneAccessibility.h5ad (for annotation with genes and cell types (see next script), also performs macs3 peak calling and make_peak_matrix block targeting postSCVI_ATAC_peaks_called.h5ad for multiVI integration. ***Apptainer container used: snapatac_cuda_version1.sif, Docker container: https://hub.docker.com/r/p4rkerw/scvi-tools_py3.11-cu11-runtime-latest-snapatac2/tags (with jupyter/nbconvert and notebook subsequently installed via Apptainer).***
 
 ### Annotate
-
+Loads Sample_demographics.csv and postPeakVI_barcodes_human.csv, opens the subsetted SnapATAC2 AnnDataSet postSCVI_final_data.h5ads, attempts snap.pp.make_gene_matrix(..., gene_anno=snap.genome.hg38) on adataset and adataset[0], closes the dataset, writes gene_matrix to postSCVI_geneAccessibility.h5ad, and prints gene_matrix along with sample value counts. ***Apptainer container used: snapatac_cuda_version1.sif, Docker container: https://hub.docker.com/r/p4rkerw/scvi-tools_py3.11-cu11-runtime-latest-snapatac2/tags (with jupyter/nbconvert and notebook subsequently installed via Apptainer).***
 
