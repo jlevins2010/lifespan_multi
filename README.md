@@ -7,59 +7,42 @@ Makes histograms for figure 1, using the demographics input values from suppleme
 
 ## RNA preprocessing
 ### CellBender
+
 **00_cellBender_adjustMatricies_<sample>.ipynb**
 
-For each sample, cellbender was used to remove ambient RNA and identify empty droplets. Input was the raw h5 matrix file from cellRanger-arc or cellRanger. This was performed on only the RNA samples. Parameters were adjusted if the learning rate curve showed abnormalities. Output file is a corrected .h5 matrix which is used for the next processing step.  Run with a b200 GPU.
-
-***Apptainer container used: cellbender_cuda_latest.sif, Docker container: https://hub.docker.com/r/10jll/cellbender_cuda/tags***
+For each sample, cellbender was used to remove ambient RNA and identify empty droplets. Input was the raw h5 matrix file from cellRanger-arc or cellRanger. This was performed on only the RNA samples. Parameters were adjusted if the learning rate curve showed abnormalities. Output file is a corrected .h5 matrix which is used for the next processing step. ***Apptainer container used: cellbender_cuda_latest.sif, Docker container: https://hub.docker.com/r/10jll/cellbender_cuda/tags***
 
 ### Quality Control Scripts
+
 **p01_multiOme_snRNAseq.ipynb**
 
-Assembles the h5 ambient RNA corrected matricies from cellbender into an anndata object. Basic QC is performed using practices described in single cell best practices (https://www.sc-best-practices.org/). In short, cells outside of 5 median absolute deviations of genes detected, log counts or percent in top 20 genes were excluded, with cells outside of 3 median absolute deviations for percent mitochondrial reads, or any cells with > 50% mitochondrial reads were excluded. Any cells with less than 200 genes detected were excluded, and any genes detected in fewer than 3 cells were also excluded.
-
-***Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags***
+Assembles the h5 ambient RNA corrected matricies from cellbender into an anndata object. Basic QC is performed using practices described in single cell best practices (https://www.sc-best-practices.org/). In short, cells outside of 5 median absolute deviations of genes detected, log counts or percent in top 20 genes were excluded, with cells outside of 3 median absolute deviations for percent mitochondrial reads, or any cells with > 50% mitochondrial reads were excluded. Any cells with less than 200 genes detected were excluded, and any genes detected in fewer than 3 cells were also excluded. ***Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags***
 
 ### Doublet annotation
+
 **p02_multiOme_doublet_removal.ipynb**
-
-Using the output from p01_multiOme_snRNAseq.ipynb, we used SOLO to identify doublet cells. These cells were not excluded, just marked at this stage. This is performed for each sample independently. Run with a b200 GPU.
-
-***Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags***
+Using the output from p01_multiOme_snRNAseq.ipynb, we used SOLO to identify doublet cells. These cells were not excluded, just marked at this stage. This is performed for each sample independently. Run with a b200 GPU. ***Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags***
 
 **p03_multiOme_doublet_amulet.ipynb**
-
 Using the input from p02_multiOme_doublet_removal.ipynb, We take annotations from amulet (done by atac preprocessing step p02_multiOme_doublet_removal_PARCC.ipynb) and map them over to the snRNAcells with the same barcode. This can only be done for paired snRNA/snATAC seq samples. 
 
 ***Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags***
 
 ### Integration
 **p04_multiOme_merge.ipynb**
-
-All RNA samples from p03_multiOme_doublet_amulet.ipynb are merged and integrated using SCVI. In short, we use a model with 3 layers, 30 latent variables and covariates of sample, study (location of preparation), PrepType (multiOme or snRNAseq), total_counts and pct_counts_mt. Run with a GPU.
-
-***Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags***
+All RNA samples from p03_multiOme_doublet_amulet.ipynb are merged and integrated using SCVI. In short, we use a model with 3 layers, 30 latent variables and covariates of sample, study (location of preparation), PrepType (multiOme or snRNAseq), total_counts and pct_counts_mt. ***Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags***
 
 **p05_RNA_merge_integrate_clean1.ipynb**
-
-The integrated dataset from p04_multiOme_merge_PARCC.ipynb is cleaned by using the following method: leiden clusters that are comprised of >~90% of a single sample, have >50% SOLO doublets, or >30% amulet doublets are removed. 
-
-***Apptainer container used: spatial_version3.sif, Docker container: https://hub.docker.com/r/10jll/spatial/tags***
+The integrated dataset from p04_multiOme_merge_PARCC.ipynb is cleaned by using the following method: leiden clusters that are comprised of >~90% of a single sample, have >50% SOLO doublets, or >30% amulet doublets are removed. ***Apptainer container used: spatial_version3.sif, Docker container: https://hub.docker.com/r/10jll/spatial/tags***
 
 **p06_multiOme_integrate_2.ipynb**
-Using the integrated dataset from p05_RNA_merge_integrate_clean1_PARCC.ipynb, the data is re-integrated with SCVI using a model with 3 layers, 30 latent variables and covariates of sample, study (location of preparation), PrepType (multiOme or snRNAseq), total_counts and pct_counts_mt. Run with a GPU.
-
-***Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags***
+Using the integrated dataset from p05_RNA_merge_integrate_clean1_PARCC.ipynb, the data is re-integrated with SCVI using a model with 3 layers, 30 latent variables and covariates of sample, study (location of preparation), PrepType (multiOme or snRNAseq), total_counts and pct_counts_mt. ***Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags***
 
 **p07_RNA_merge_integrate_clean2.ipynb**
-Using the reintegrated data from p06_multiOme_integrate_2_PARCC.ipynb, we again perform the same cluster based cleaning from p05, however, after this we remove any remaining cells with a SOLO or amulet doublet annotation. 
-
-***Apptainer container used: spatial_version3.sif, Docker container: https://hub.docker.com/r/10jll/spatial/tags***
+Using the reintegrated data from p06_multiOme_integrate_2_PARCC.ipynb, we again perform the same cluster based cleaning from p05, however, after this we remove any remaining cells with a SOLO or amulet doublet annotation. ***Apptainer container used: spatial_version3.sif, Docker container: https://hub.docker.com/r/10jll/spatial/tags***
 
 **p08_RNA_merge_annotate.ipynb**
-Takes the cleaned, SCVI-integrated human snRNA dataset from p07_RNA_merge_integrate_clean2.ipynb, this script, runs Leiden clustering (resolution = 2.0), inspects UMAPs for metadata and canonical kidney cell-type markers along with Wilcoxon rank-genes marker tables, removes three unwanted clusters (10, 26, and 56) which lack cell specific markers and are marked by only mitochondrial genes, indicating dead cells or empty droplets. This then assigns broad cellType_RNA labels. The script then recomputes neighbors/UMAP/Leiden on X_scvi, and saves the annotated dataset (postSCVI_snRNA_annotated_human.h5ad).
-
-***Apptainer container used: spatial_version3.sif, Docker container: https://hub.docker.com/r/10jll/spatial/tags***
+Takes the cleaned, SCVI-integrated human snRNA dataset from p07_RNA_merge_integrate_clean2.ipynb, this script, runs Leiden clustering (resolution = 2.0), inspects UMAPs for metadata and canonical kidney cell-type markers along with Wilcoxon rank-genes marker tables, removes three unwanted clusters (10, 26, and 56) which lack cell specific markers and are marked by only mitochondrial genes, indicating dead cells or empty droplets. This then assigns broad cellType_RNA labels. The script then recomputes neighbors/UMAP/Leiden on X_scvi, and saves the annotated dataset (postSCVI_snRNA_annotated_human.h5ad). ***Apptainer container used: spatial_version3.sif, Docker container: https://hub.docker.com/r/10jll/spatial/tags***
 
 ### Fetal Trajectory Analysis
 **v01_STAR_solo.py**
@@ -67,46 +50,43 @@ This is a wrapper script for aligning with STAR!
 Runs STAR (--soloFeatures Gene Velocyto --soloType CB_UMI_Simple --soloUMIlen 12 --soloCellFilter None) against a STAR genome index and MultiOme barcode whitelist to generate gene and spliced/unspliced/ambiguous RNA velocity matrices for fetal samples (FK4, FK26, HK3049, HK3492, HK3478, HK3524, HK3526).   
 
 **v02_import_scVelo.py**
-Imports STARsolo gene and Velocyto matrices (spliced, unspliced, ambiguous) for the fetal samples from v01_STAR_solo.py, subsets cells to CellBender output cell barcodes (stripping and restoring -1 suffixes), writes per-sample *_scv.h5ad files with spliced/unspliced proportion plots, and concatenates them into a single object for further testing.  
-
-***Apptainer container used: cellrank_version2.sif, Docker container: https://hub.docker.com/r/10jll/cellrank2/tags***
+Imports STARsolo gene and Velocyto matrices (spliced, unspliced, ambiguous) for the fetal samples from v01_STAR_solo.py, subsets cells to CellBender output cell barcodes (stripping and restoring -1 suffixes), writes per-sample *_scv.h5ad files with spliced/unspliced proportion plots, and concatenates them into a single object for further testing.  ***Apptainer container used: cellrank_version2.sif, Docker container: https://hub.docker.com/r/10jll/cellrank2/tags***
 
 ## ATAC Preprocessing
 ### Initial Processing and QC
 **m01_ATAC_prepare.py**
-Imports snATAC fragment files listed in Sample_demographics.csv into SnapATAC2 (snapatac2 v2.6.0) .h5ad objects aligned to hg38 (min_num_fragments=1000, sorted_by_barcode=False), computes 5,000 bp tile matrices and TSS enrichment (tsse) scores for newly created files, logs missing or pre-existing files, and saves the updated Sample_demographics.csv. 
-
-***Apptainer container used: snapatac_cuda_version1.sif, Docker container: https://hub.docker.com/r/p4rkerw/scvi-tools_py3.11-cu11-runtime-latest-snapatac2/tags (with jupyter/nbconvert and notebook subsequently installed via Apptainer).***
+Imports snATAC fragment files listed in Sample_demographics.csv into SnapATAC2 (snapatac2 v2.6.0) .h5ad objects aligned to hg38 (min_num_fragments=1000, sorted_by_barcode=False), computes 5,000 bp tile matrices and TSS enrichment (tsse) scores for newly created files, logs missing or pre-existing files, and saves the updated Sample_demographics.csv. ***Apptainer container used: snapatac_cuda_version1.sif, Docker container: https://hub.docker.com/r/p4rkerw/scvi-tools_py3.11-cu11-runtime-latest-snapatac2/tags (with jupyter/nbconvert and notebook subsequently installed via Apptainer).***
 
 **m02_ATAC_filter.py**
-Filters SnapATAC2.h5ad objects using per-sample cutoffs (min_frags, min_tsse, max_frags derived from examining output from plotting TSSE and fragment size), selects features with hg38-blacklist.bed, exports filtered barcodes (*_snapBarcodes.csv), copies Cell Ranger per_barcode_metrics.csv files, builds *_singlecell.csv Amulet input tables marking SnapATAC2-called barcodes.
-
-***Apptainer container used: snapatac_cuda_version1.sif, Docker container: https://hub.docker.com/r/p4rkerw/scvi-tools_py3.11-cu11-runtime-latest-snapatac2/tags (with jupyter/nbconvert and notebook subsequently installed via Apptainer).***
+Filters SnapATAC2.h5ad objects using per-sample cutoffs (min_frags, min_tsse, max_frags derived from examining output from plotting TSSE and fragment size), selects features with hg38-blacklist.bed, exports filtered barcodes (*_snapBarcodes.csv), copies Cell Ranger per_barcode_metrics.csv files, builds *_singlecell.csv Amulet input tables marking SnapATAC2-called barcodes. ***Apptainer container used: snapatac_cuda_version1.sif, Docker container: https://hub.docker.com/r/p4rkerw/scvi-tools_py3.11-cu11-runtime-latest-snapatac2/tags (with jupyter/nbconvert and notebook subsequently installed via Apptainer).***
 
 ### Doublet Annotation
 **m03_ATAC_annotate_Doublets.py**
-Reads filtered SnapATAC2 .h5ad files (01_filtered/), annotates Amulet_doublet (singlet/doublet) from Amulet multiplet IDs and SOLO status for MultiOme samples from SOLO doublet barcode files (_soloBarCodes.csv, marking non-MultiOme samples as Not_measured), adds study, sample, and PrepType annotations, writes annotated .h5ad files. Annotated doublets are not removed at this step, just marked.
-
-***Apptainer container used: snapatac_cuda_version1.sif, Docker container: https://hub.docker.com/r/p4rkerw/scvi-tools_py3.11-cu11-runtime-latest-snapatac2/tags (with jupyter/nbconvert and notebook subsequently installed via Apptainer).***
+Reads filtered SnapATAC2 .h5ad files (01_filtered/), annotates Amulet_doublet (singlet/doublet) from Amulet multiplet IDs and SOLO status for MultiOme samples from SOLO doublet barcode files (_soloBarCodes.csv, marking non-MultiOme samples as Not_measured), adds study, sample, and PrepType annotations, writes annotated .h5ad files. Annotated doublets are not removed at this step, just marked. ***Apptainer container used: snapatac_cuda_version1.sif, Docker container: https://hub.docker.com/r/p4rkerw/scvi-tools_py3.11-cu11-runtime-latest-snapatac2/tags (with jupyter/nbconvert and notebook subsequently installed via Apptainer).***
 
 ### Integrate
 **m04a_ATAC_merge_integrate_prepare1.py**
-Copies doublet-annotated snATAC .h5ad files into a working directory, builds a SnapATAC2 AnnDataSet (preSCVI_w_doublets_data.h5ads), selects features with hg38-blacklist.bed, assigns unique cell IDs and transfers Amulet_doublet, SOLO, PrepType, study, and type metadata, filters features expressed in at least 1% of cells, writes postSCVI_ATAC_preclean1.h5ad, and trains a PEAKVI model (n_latent=30, 2 encoder/decoder layers, batch_key="sample", categorical covariates study and PrepType). 
-
-***Apptainer container used: snapatac_cuda_version1.sif, Docker container: https://hub.docker.com/r/p4rkerw/scvi-tools_py3.11-cu11-runtime-latest-snapatac2/tags (with jupyter/nbconvert and notebook subsequently installed via Apptainer).***
+Copies doublet-annotated snATAC .h5ad files into a working directory, builds a SnapATAC2 AnnDataSet (preSCVI_w_doublets_data.h5ads), selects features with hg38-blacklist.bed, assigns unique cell IDs and transfers Amulet_doublet, SOLO, PrepType, study, and type metadata, filters features expressed in at least 1% of cells, writes postSCVI_ATAC_preclean1.h5ad, and trains a PEAKVI model (n_latent=30, 2 encoder/decoder layers, batch_key="sample", categorical covariates study and PrepType). ***Apptainer container used: snapatac_cuda_version1.sif, Docker container: https://hub.docker.com/r/p4rkerw/scvi-tools_py3.11-cu11-runtime-latest-snapatac2/tags (with jupyter/nbconvert and notebook subsequently installed via Apptainer).***
 
 **m04b_ATAC_merge_train.py**
 Loads postSCVI_ATAC_preclean1.h5ad from the previous script, and the PEAKVI model, runs iterative PEAKVI training/checkpointing (from m04a_ATAC_merge_integrate_prepare1.py), saves the model to all_snATAC_with_doublets_human_preclean1/, plots the training ELBO curve, stores X_peakvi in adata.obsm, computes neighbors and UMAP colored by PrepType, study, and type, and writes the updated postSCVI_ATAC_preclean1.h5ad
-
 ***Apptainer container used: snapatac_cuda_version1.sif, Docker container: https://hub.docker.com/r/p4rkerw/scvi-tools_py3.11-cu11-runtime-latest-snapatac2/tags (with jupyter/nbconvert and notebook subsequently installed via Apptainer).***
 
 **m04b_ATAC_merge_train.py**
-Loads postSCVI_ATAC_preclean1.h5ad, incrementally trains/loads a PEAKVI model and continues to train it, plots the ELBO curve, computes X_peakvi latent embeddings, runs neighbors and UMAP (PrepType, study, type), and writes the updated postSCVI_ATAC_preclean1.h5ad.
-***Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags***
+Loads postSCVI_ATAC_preclean1.h5ad, incrementally trains/loads a PEAKVI model and continues to train it, plots the ELBO curve, computes X_peakvi latent embeddings, runs neighbors and UMAP (PrepType, study, type), and writes the updated postSCVI_ATAC_preclean1.h5ad. ***Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags***
 
 **m05_ATAC_merge_integrate_clean1.py**
-Loads Sample_demographics.csv and postSCVI_ATAC_preclean1.h5ad, runs Leiden clustering (clusters_peakvi, resolution=1.0) and plots UMAPs for PrepType, study, SOLO, type, Amulet_doublet, and clusters_peakvi, computes per-cluster sample proportions and SOLO / Amulet_doublet doublet fractions with stacked bar plots, flags clusters and removes clusters (40, 38, 41, 7, 22, 31, and 37) due to high doublet count (> 50% SOLO doublets or > % Amulet doublets). Writes output as postSCVI_ATAC_postclean1.h5ad.
-***Apptainer container used: spatial_version3.sif, Docker container: https://hub.docker.com/r/10jll/spatial/tags***
+Loads Sample_demographics.csv and postSCVI_ATAC_preclean1.h5ad, runs Leiden clustering (clusters_peakvi, resolution=1.0) and plots UMAPs for PrepType, study, SOLO, type, Amulet_doublet, and clusters_peakvi, computes per-cluster sample proportions and SOLO / Amulet_doublet doublet fractions with stacked bar plots, flags clusters and removes clusters (40, 38, 41, 7, 22, 31, and 37) due to high doublet count (> 50% SOLO doublets or > 30% Amulet doublets). Writes output as postSCVI_ATAC_postclean1.h5ad. ***Apptainer container used: spatial_version3.sif, Docker container: https://hub.docker.com/r/10jll/spatial/tags***
 
+**m05_ATAC_merge_integrate_prepare2.py**
+Loads Sample_demographics.csv and postSCVI_ATAC_postclean1.h5ad, sets up and trains a PEAKVI model (n_latent=30, 2 encoder/decoder layers, dropout_rate=0.1, batch_key="sample", categorical covariates study and PrepType,plots the ELBO curve, computes X_peakvi latent embeddings, runs neighbors and UMAP (PrepType, study, type), and writes post_SCVI_clean2.h5ad.  ***Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags***
+
+**m07_ATAC_merge_integrate_clean2**
+Loads Sample_demographics.csv and post_SCVI_clean2.h5ad, runs Leiden clustering (clusters_peakvi, resolution=1.0) and plots UMAPs for PrepType, study, SOLO, Amulet_doublet, and clusters_peakvi, computes per-cluster sample proportions and SOLO / Amulet_doublet doublet fractions with stacked bar plots, flags and removes clusters (34, 4, 23, 24, and 28) due to high doublet count (> 50% SOLO doublets or > 30% Amulet doublets), removes any remaining doublets (called by SOLO and amulet) recomputes neighbors and UMAP and saves postSCVI_ATAC_postclean2.h5ad, and exports postPeakVI_barcodes_human.csv ***Apptainer container used: spatial_version3.sif, Docker container: https://hub.docker.com/r/10jll/spatial/tags***
+
+### Call Peaks
+Loads Sample_demographics.csv and postPeakVI_barcodes_human.csv, subsets the backed SnapATAC2 AnnDataSet preSCVI_w_doublets_data.h5ads to postSCVI_final_data.h5ads, attaches clusters_peakvi (PEAKVI_CLUSTERS_KEY) to filtered_anndata[0].obs, computes and writes an hg38 gene accessibility matrix (697,857 × 60,606) to postSCVI_geneAccessibility.h5ad (for annotation with genes and cell types (see next script), also performs macs3 peak calling and make_peak_matrix block targeting postSCVI_ATAC_peaks_called.h5ad for multiVI integration. ***Apptainer container used: snapatac_cuda_version1.sif, Docker container: https://hub.docker.com/r/p4rkerw/scvi-tools_py3.11-cu11-runtime-latest-snapatac2/tags (with jupyter/nbconvert and notebook subsequently installed via Apptainer).***
+
+### Annotate
 
 
