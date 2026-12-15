@@ -1,17 +1,17 @@
-#ReadMe
+# ReadMe
 
-##Demographics Plotting
+## Demographics Plotting
 Demographics.ipynb
 Makes histograms for figure 1, using the demographics input values from supplementary tables. 
 
-##RNA preprocessing
-#### CellBender
-00_cellBender_adjustMatricies_***.ipynb
+## RNA preprocessing
+### CellBender
+**00_cellBender_adjustMatricies_<sample>.ipynb**
 For each sample, cellbender was used to remove ambient RNA and identify empty droplets. Input was the raw h5 matrix file from cellRanger-arc or cellRanger. This was performed on only the RNA samples. Parameters were adjusted if the learning rate curve showed abnormalities. Output file is a corrected .h5 matrix which is used for the next processing step.  Run with a b200 GPU.
 
-Apptainer container used: cellbender_cuda_latest.sif
+<u>Apptainer container used: cellbender_cuda_latest.sif<u>
 
-p01_multiOme_snRNAseq.ipynb
+**p01_multiOme_snRNAseq.ipynb**
 Assembles the h5 ambient RNA corrected matricies from cellbender into an anndata object. Basic QC is performed using practices described in single cell best practices (https://www.sc-best-practices.org/). In short, cells outside of 5 median absolute deviations of genes detected, log counts or percent in top 20 genes were excluded, with cells outside of 3 median absolute deviations for percent mitochondrial reads, or any cells with > 50% mitochondrial reads were excluded. Any cells with less than 200 genes detected were excluded, and any genes detected in fewer than 3 cells were also excluded.
 
 Apptainer container used: scvi_b200_version1.sif
