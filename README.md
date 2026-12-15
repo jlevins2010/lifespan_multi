@@ -3,7 +3,7 @@ Scripts are listed in order of running, unless mentioned otherwise and were orig
 
 ## Demographics Plotting
 Demographics.ipynb
-Makes histograms for **figure 1b**, using the demographics input values from supplementary tables. 
+Makes histograms for **Figure 1b**, using the demographics input values from supplementary tables. 
 
 ## RNA preprocessing
 ### CellBender
@@ -108,7 +108,7 @@ Loads merged_postMultiVI_V3_human_filtered.h5ad and merged_preMultiVI_human.h5ad
 Cleans, clusters, annotates, demultiplexes, and exports the integrated human MultiVI object (merged_postMultiVI_V3_human_filtered_final.h5ad) into full, modality-specific, and paired-cell AnnData objects alongside barcode annotation tables and updated sample demographics.   Workflow OverviewClustering & Cell-Type Annotation: Computes neighbors on X_multivi, runs UMAP (min_dist=0.2) and Leiden clustering (resolution=2.0, stored in clusters_multivi), removes cluster "52", maps remaining Leiden clusters to 12 cellType categories (DCT_CNT, Endothelium, Podocyte, Stroma, NPC, PT, Int, IC, PEC, LOH, Immune Cells, iPT), and saves UMAPs and dot plots.Adult Demultiplexing & Age Harmonization: Extracts 16-bp barcodes (with optional -N suffix), maps multiplexed pool samples (HK2801_HK3032, HK2804_HK2826, HK2823_HK3101) to singlet assignments in sample_final using final.csv tables, sets adata.X = adata.layers["counts"], fills missing ages/gestational ages for demultiplexed donor IDs (HK2801, HK3032, HK2826, HK2804, HK3101, HK2823), drops ambiguous slash-separated ages (45/61, 49/68, 20/48) and missing ages, and converts gestational age to negative years relative to 39 weeks (0 - ((39 - gAge) / 52)).  Splits the cleaned object into gene expression (var["modality"] == "0"), ATAC (var["modality"] == "1"), and paired cells (obs["modality"] == "paired"), writes .h5ad files, updates sharedBarcodes_finalCells in Sample_demographics.csv, and exports barcode CSVs (all_annotated.csv, all_annotated_paired.csv, and type_celltype_anno_barcodes.csv). Generates **Figure 1c-e**.  *Apptainer container used: spatial_version3.sif, Docker container: https://hub.docker.com/r/10jll/spatial/tags*
 
 **m01_multiVI_integrate_part5_QC_plots.py**
-Computes per-cell gene expression quality control metrics and exports sample-level violin plots for the annotated human MultiVI GEX-only AnnData object. *Apptainer container used: spatial_version3.sif, Docker container: https://hub.docker.com/r/10jll/spatial/tags*
+Computes per-cell gene expression quality control metrics and exports sample-level violin plots for the annotated human MultiVI GEX-only AnnData object. Generates **Supplementary Figure 1a-c, f-i.**  *Apptainer container used: spatial_version3.sif, Docker container: https://hub.docker.com/r/10jll/spatial/tags*
 
 ### Export to R
 **m02_multiVI_export_to_R_GWAS.py**
