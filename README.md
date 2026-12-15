@@ -1,5 +1,5 @@
 # ReadMe
-Scripts are listed in order of running, unless mentioned otherwise. Every script run with an apptainer sif file is listed with the parent docker container (which originally built and then converted to apptainer format using apptainer pull). Apptainer 1.1.9 was used for running these scripts.
+Scripts are listed in order of running, unless mentioned otherwise. Every script run with an apptainer sif file is listed with the parent docker container (which originally built and then converted to apptainer format using apptainer pull). Apptainer 1.1.9 was used for running these scripts. Occasionally scripts were run in different clusters, hence file paths may occasionally change.
 
 ## Demographics Plotting
 Demographics.ipynb
@@ -21,7 +21,7 @@ Assembles the h5 ambient RNA corrected matricies from cellbender into an anndata
 Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags
 
 ### Doublet annotation
-**p02_multiOme_doublet_removal_PARCC.ipynb**
+**p02_multiOme_doublet_removal.ipynb**
 
 Using the output from p01_multiOme_snRNAseq.ipynb, we used SOLO to identify doublet cells. These cells were not excluded, just marked at this stage. This is performed for each sample independently. Run with a b200 GPU.
 
@@ -29,7 +29,7 @@ Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.
 
 **p03_multiOme_doublet_amulet.ipynb**
 
-Using the input from p02_multiOme_doublet_removal_PARCC.ipynb, We take annotations from amulet (done by atac preprocessing step p02_multiOme_doublet_removal_PARCC.ipynb) and map them over to the snRNAcells with the same barcode. This can only be done for paired snRNA/snATAC seq samples. 
+Using the input from p02_multiOme_doublet_removal.ipynb, We take annotations from amulet (done by atac preprocessing step p02_multiOme_doublet_removal_PARCC.ipynb) and map them over to the snRNAcells with the same barcode. This can only be done for paired snRNA/snATAC seq samples. 
 
 Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags
 
@@ -57,8 +57,4 @@ Using the reintegrated data from p06_multiOme_integrate_2_PARCC.ipynb, we again 
 Apptainer container used: spatial_version3.sif, Docker container: https://hub.docker.com/r/10jll/spatial/tags
 
 **p08_RNA_merge_annotate.ipynb**
-<img width="468" height="634" alt="image" src="https://github.com/user-attachments/assets/e1f1d957-3ac0-42ec-96f4-5391845bed00" />
-
-
-
 
