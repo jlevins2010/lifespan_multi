@@ -71,3 +71,10 @@ Imports STARsolo gene and Velocyto matrices (spliced, unspliced, ambiguous) for 
 
 Apptainer container used: cellrank_version2.sif, Docker container: https://hub.docker.com/r/10jll/cellrank2/tags
 
+## ATAC Preprocessing
+### Initial Processing and QC
+Imports snATAC fragment files listed in Sample_demographics.csv into SnapATAC2 (snapatac2 v2.6.0) .h5ad objects aligned to hg38 (min_num_fragments=1000, sorted_by_barcode=False), computes 5,000 bp tile matrices and TSS enrichment (tsse) scores for newly created files, logs missing or pre-existing files, and saves the updated Sample_demographics.csv. 
+
+Apptainer container used: snapatac_cuda_version1.sif, Docker container: https://hub.docker.com/r/p4rkerw/scvi-tools_py3.11-cu11-runtime-latest-snapatac2/tags (with jupyter/nbconvert and notebook subsequently installed via apptainer).
+
+
