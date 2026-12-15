@@ -1,5 +1,5 @@
 # ReadMe
-Scripts are listed in order of running, unless mentioned otherwise. Every script run with an apptainer sif file is listed with the parent docker container (which originally built and then converted to apptainer format using apptainer pull). Apptainer 1.1.9 was used for running these scripts. Occasionally scripts were run in different clusters, hence file paths may occasionally change.
+Scripts are listed in order of running, unless mentioned otherwise and were originally run as python notebooks. Given size of the images, I have provided executable .py scripts of these notebooks. Every script run with an apptainer sif file is listed with the parent docker container (which originally built and then converted to apptainer format using apptainer pull). Apptainer 1.1.9 was used for running these scripts. Occasionally scripts were run in different clusters, hence file paths may occasionally change.
 
 ## Demographics Plotting
 Demographics.ipynb
