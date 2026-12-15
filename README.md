@@ -7,6 +7,7 @@ Makes histograms for figure 1, using the demographics input values from suppleme
 ## RNA preprocessing
 ### CellBender
 **00_cellBender_adjustMatricies_<sample>.ipynb**
+
 For each sample, cellbender was used to remove ambient RNA and identify empty droplets. Input was the raw h5 matrix file from cellRanger-arc or cellRanger. This was performed on only the RNA samples. Parameters were adjusted if the learning rate curve showed abnormalities. Output file is a corrected .h5 matrix which is used for the next processing step.  Run with a b200 GPU.
 
 <u>Apptainer container used: cellbender_cuda_latest.sif<u>
