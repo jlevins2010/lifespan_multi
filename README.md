@@ -120,4 +120,6 @@ Computes per-cell gene expression quality control metrics and exports sample-lev
 **m02_multiVI_export_to_R_GWAS.py**
 Subsets paired human MultiVI cells (merged_postMultiVI_annotated_onlyPaired_human.h5ad) to GEX (all genes) and ATAC (peaks overlapping gene_peak_links_merged_gwas_loci.tsv), prefixes cell barcodes with sample_final, adds combined_type ({type}_{cellType}), clears extra slots/layers/embeddings, and exports both filtered .h5ad files and transposed Matrix Market (.mtx), barcode, feature, and metadata files for R import (see R scripts).  *Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags*
 
-### Gene/Chromatin Changes
+### Plotting
+**m03b_multiVI_ageDependent_genes_GAM_V2.py**
+Prepares GAMS of normalized log counts that are pseudobulked by sample for gene expression. Has the option to exclude samples with DKD/CKD or BWS diagnoses, to ensure that gene changes are associated with changes in gene expression and not disease specific. Generates **Figure 2b, Supplemental Figure 4**. *Apptainer container used: cellrank2_version5.sif, Docker container: https://hub.docker.com/r/10jll/cellrank2/tags*
