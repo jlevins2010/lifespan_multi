@@ -1,5 +1,5 @@
 # ReadMe
-Scripts are listed in order of running, unless mentioned otherwise and were originally run as python notebooks. Given size of the images, I have provided executable .py scripts of these notebooks. Every script run with an apptainer sif file is listed with the parent docker container (which originally built and then converted to apptainer format using apptainer pull). Apptainer 1.1.9 was used for running these scripts. Occasionally scripts were run in different clusters, hence file paths may occasionally change.
+Scripts are listed in order of running, unless mentioned otherwise and were originally run as python notebooks. Given size of the images, I have provided executable .py scripts of these notebooks. Every script run with an apptainer sif file is listed with the parent docker container (which originally built and then converted to apptainer format using apptainer pull). Apptainer 1.1.9 was used for running these scripts. Occasionally scripts were run in different clusters, hence file paths may occasionally change. Versions as part of the script title are for the authors reference and do not indicate lack of consistency of version number between scripts does not indicate a pipeline mismatch.
 
 ## Demographics Plotting
 Demographics.ipynb
@@ -119,6 +119,10 @@ Computes per-cell gene expression quality control metrics and exports sample-lev
 ### Export to R
 **m02_multiVI_export_to_R_GWAS.py**
 Subsets paired human MultiVI cells (merged_postMultiVI_annotated_onlyPaired_human.h5ad) to GEX (all genes) and ATAC (peaks overlapping gene_peak_links_merged_gwas_loci.tsv), prefixes cell barcodes with sample_final, adds combined_type ({type}_{cellType}), clears extra slots/layers/embeddings, and exports both filtered .h5ad files and transposed Matrix Market (.mtx), barcode, feature, and metadata files for R import (see R scripts).  *Apptainer container used: scvi_b200_version1.sif, Docker container: https://hub.docker.com/r/10jll/scvi_b200/tags*
+
+### DESEQ
+**m03_multiVI_ageDependent_genes_V2.py**
+Uses pyDESEQ2 to calculate differentially expressed genes between lifespan timepoints (fetal vs. pediatric vs. adult) as pairwise comparisons. The model includes CKD, chemotherapy given, preptype and study (location where the sequencing was performed). We use a few functions to simplify the model when it is not appropriate (e.g. fetal vs. adult comparisons lack any samples with chemotherapy exposure) and to guard against perfect collinearity. *Apptainer container used: pydeseq_version4.sif, Docker container: https://hub.docker.com/r/10jll/pydeseq/tags*
 
 ### Plotting
 **m03b_multiVI_ageDependent_genes_GAM_V2.py**
