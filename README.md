@@ -137,5 +137,8 @@ Uses DESeq2 to calcualte differentially expressed genes between adult PT and eit
 **m03b_multiVI_ageDependent_genes_GAM_V2.py**
 Prepares GAMS of normalized log counts that are pseudobulked by sample for gene expression. Has the option to exclude samples with DKD/CKD or BWS diagnoses, to ensure that gene changes are associated with changes in gene expression and not disease specific. Generates **Figure 2b, Supplemental Figure 4**. *Apptainer container used: cellrank2_version5.sif, Docker container: https://hub.docker.com/r/10jll/cellrank2/tags*
 
+**m03b_multiVI_ageDependent_regions_GAM_V2.py**
+Prepares GAMS of normalized log ATAC counts that are pseudobulked by sample for per gene accessibility of selected genes. Has the option to exclude samples with DKD/CKD or BWS diagnoses, to ensure that gene changes are associated with changes in gene expression and not disease specific. Generates **Figure 2b, Supplemental Figure 4**. *Apptainer container used: cellrank2_version5.sif, Docker container: https://hub.docker.com/r/10jll/cellrank2/tags*
+
 **m03b_multiVI_injury_dev_genes.py**
 Plots logFC changes of genes as related to changes in RNA expression between adult PT and adult iPT, Fetal NPC or Fetal Intermediate, using the input from *m03a_multiVI_injury_dev_genes.py*. *Apptainer container used: pydeseq_version4.sif, Docker container: https://hub.docker.com/r/10jll/pydeseq/tags*
