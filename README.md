@@ -124,6 +124,9 @@ Subsets paired human MultiVI cells (merged_postMultiVI_annotated_onlyPaired_huma
 **m03_multiVI_ageDependent_genes_V2.py**
 Uses pyDESEQ2 to calculate differentially expressed genes between lifespan timepoints (fetal vs. pediatric vs. adult) as pairwise comparisons. The model includes CKD, chemotherapy given, preptype and study (location where the sequencing was performed). We use a few functions to simplify the model when it is not appropriate (e.g. fetal vs. adult comparisons lack any samples with chemotherapy exposure) and to guard against perfect collinearity. *Apptainer container used: pydeseq_version4.sif, Docker container: https://hub.docker.com/r/10jll/pydeseq/tags*
 
+**m03_multiVI_timeDependent_genes_V2**
+Uses pyDESEQ2 to calculate differentially expressed genes associated with age (and for a subset of fetal samples gestationl age). The model includes CKD, chemotherapy given, preptype and study (location where the sequencing was performed). We use a few functions to simplify the model when it is not appropriate (e.g. fetal vs. adult comparisons lack any samples with chemotherapy exposure) and to guard against perfect collinearity. *Apptainer container used: pydeseq_version4.sif, Docker container: https://hub.docker.com/r/10jll/pydeseq/tags*
+
 ### Plotting
 **m03b_multiVI_ageDependent_genes_GAM_V2.py**
 Prepares GAMS of normalized log counts that are pseudobulked by sample for gene expression. Has the option to exclude samples with DKD/CKD or BWS diagnoses, to ensure that gene changes are associated with changes in gene expression and not disease specific. Generates **Figure 2b, Supplemental Figure 4**. *Apptainer container used: cellrank2_version5.sif, Docker container: https://hub.docker.com/r/10jll/cellrank2/tags*
