@@ -17,7 +17,9 @@ import seaborn as sns
 import anndata as ad
 import numpy as np
 import pandas as pd
-from pathlib import Path
+from pydeseq2.dds import DeseqDataSet
+from pydeseq2.default_inference import DefaultInference
+from pydeseq2.ds import DeseqStats
 
 
 # ### scanpy variables
@@ -33,9 +35,16 @@ res = 2.0
 n_features = 250000
 
 
+# In[3]:
+
+
+demographics = pd.read_csv('/home/levinsj/MultiOme/Sample_demographics.csv') 
+demographics.index = demographics["SampleName"]
+
+
 # ### SCANPY Settings
 
-# In[3]:
+# In[4]:
 
 
 sc.settings.verbosity = 3
@@ -44,97 +53,121 @@ mpl.rcParams['figure.dpi'] = 450
 min_distUMAP = 0.2
 
 
-# In[4]:
+# In[5]:
 
 
-from pathlib import Path
-import matplotlib.pyplot as plt
-import pandas as pd
+inputSCVIfile = "/home/levinsj/MultiOme/MergedObjects/merged_postMultiVI_annotated_onlyGEX_human.h5ad"
+output_dir = "/home/levinsj/MultiOme/DEG/injury_development_DEGs"
 
-deg_dir = Path("/home/levinsj/MultiOme/DEG/injury_development_DEGs")
-out_path = Path("/home/levinsj/plots/lui_genes_ipt_vs_fetal_log2FC.pdf")
-out_path.parent.mkdir(parents=True, exist_ok=True)
 
-ipt_df = pd.read_csv(deg_dir / "AdultiPT_vs_AdultPT_DESeq2.csv", index_col=0)
-npc_df = pd.read_csv(deg_dir / "FetalNPC_vs_AdultPT_DESeq2.csv", index_col=0)
-int_df = pd.read_csv(deg_dir / "FetalInt_vs_AdultPT_DESeq2.csv", index_col=0)
+# In[6]:
 
-# Deduplicate index if needed before concatenating
-lfc_df = pd.concat(
-    {
-        "adult_ipt_vs_adult_pt": ipt_df["log2FoldChange"],
-        "fetal_npc_vs_adult_pt": npc_df["log2FoldChange"],
-        "fetal_int_vs_adult_pt": int_df["log2FoldChange"],
-    },
-    axis=1,
+
+adata = sc.read_h5ad(inputSCVIfile)
+print(adata)
+
+
+# In[7]:
+
+
+target_cell_types = ["iPT", "PT", "NPC", "Int"]
+target_stages = ["Fetal", "Adult"]
+
+
+# #### Get cell types to test, so we can loop through them
+
+# In[8]:
+
+
+mask = (
+    adata.obs["cellType"].isin(target_cell_types)
+    & adata.obs["type"].isin(target_stages)
+    & adata.obs["PrepType"].notna()
+)
+sub = adata[mask].copy()
+sub.obs_names_make_unique()
+
+sub.obs["group"] = (
+    sub.obs["type"].astype(str) + "_" + sub.obs["cellType"].astype(str)
+).astype("category")
+sub.obs["PrepType"] = sub.obs["PrepType"].astype("category")
+
+# Extract integer raw counts (prefer .layers["counts"] or .raw.X if available)
+raw_matrix = sub.X
+if hasattr(raw_matrix, "toarray"):
+    raw_matrix = raw_matrix.toarray()
+
+counts_df = pd.DataFrame(
+    np.rint(raw_matrix).astype(int),
+    index=sub.obs_names,
+    columns=sub.var_names,
 )
 
-lui_df = pd.read_csv("/home/levinsj/MultiOme/Lui_et_al_genes.csv")
-lui_genes = {g.strip().upper() for g in lui_df.iloc[:, 0].dropna().astype(str)}
 
-genes_to_label = {
-    "HAVCR1", "VCAM1", "SOX4", "NFKB1", "NFKB2", "ELF3", "EYA1", "SIX2"
+# In[9]:
+
+
+sample_col = "sample"
+pb_key = (
+    sub.obs[sample_col].astype(str)
+    + "__"
+    + sub.obs["PrepType"].astype(str)
+    + "__"
+    + sub.obs["group"].astype(str)
+)
+
+pb_counts = counts_df.groupby(pb_key).sum()
+
+# Build sample-level metadata matching pb_counts rows
+pb_meta = (
+    sub.obs[[sample_col, "PrepType", "group"]]
+    .assign(pb_key=pb_key)
+    .drop_duplicates("pb_key")
+    .set_index("pb_key")
+    .loc[pb_counts.index]
+    .copy()
+)
+
+# Filter low-abundance genes across pseudobulk samples
+pb_counts = pb_counts.loc[:, pb_counts.sum(axis=0) >= 10]
+pb_meta["PrepType"] = pb_meta["PrepType"].astype("category")
+pb_meta["group"] = pb_meta["group"].astype("category").cat.remove_unused_categories()
+
+# Fit PyDESeq2 on pseudobulk counts
+inference = DefaultInference(n_cpus=4)
+dds = DeseqDataSet(
+    counts=pb_counts,
+    metadata=pb_meta,
+    design="~PrepType + group",
+    refit_cooks=True,
+    inference=inference,
+)
+dds.deseq2()
+
+
+# In[10]:
+
+
+contrasts = {
+    "AdultiPT_vs_AdultPT": ["group", "Adult_iPT", "Adult_PT"],
+    "FetalNPC_vs_AdultPT": ["group", "Fetal_NPC", "Adult_PT"],
+    "FetalInt_vs_AdultPT": ["group", "Fetal_Int", "Adult_PT"],
 }
 
-y_col = "adult_ipt_vs_adult_pt"
-panels = [
-    ("fetal_npc_vs_adult_pt", "Fetal NPC vs. Adult PT (log2FoldChange)"),
-    ("fetal_int_vs_adult_pt", "Fetal Int vs. Adult PT (log2FoldChange)"),
-]
+os.makedirs(output_dir, exist_ok=True)
 
-fig, axes = plt.subplots(1, 2, figsize=(13, 5.5), dpi=300)
-
-for ax, (x_col, x_label) in zip(axes, panels):
-    sub = lfc_df[[x_col, y_col]].dropna().copy()
-    gene_upper = sub.index.to_series(index=sub.index).astype(str).str.strip().str.upper()
-
-    is_lui = gene_upper.isin(lui_genes).to_numpy()
-    is_labeled = gene_upper.isin(genes_to_label).to_numpy()
-
-    bg = sub.iloc[~is_lui & ~is_labeled]
-    lui_only = sub.iloc[is_lui & ~is_labeled]
-    labeled = sub.iloc[is_labeled]
-
-    ax.scatter(
-        bg[x_col], bg[y_col],
-        c="#BDBDBD", s=14, alpha=0.45, edgecolors="none",
-        label="Other genes", zorder=1,
+results = {}
+for name, contrast in contrasts.items():
+    stat_res = DeseqStats(
+        dds,
+        contrast=contrast,
+        alpha=0.05,
+        inference=inference,
     )
-    ax.scatter(
-        lui_only[x_col], lui_only[y_col],
-        c="#0072B2", s=34, alpha=0.85, edgecolors="black", linewidths=0.4,
-        label="Lui et al. prioritized genes", zorder=2,
-    )
-    if not labeled.empty:
-        ax.scatter(
-            labeled[x_col], labeled[y_col],
-            c="#D55E00", s=46, alpha=0.95, edgecolors="black", linewidths=0.6,
-            label="Genes of Interest", zorder=3,
-        )
+    stat_res.summary()
+    res_df = stat_res.results_df.sort_values("padj")
+    results[name] = res_df
+    res_df.to_csv(os.path.join(output_dir, f"{name}_DESeq2.csv"))
 
-    ax.axhline(0, color="grey", linestyle="--", linewidth=0.8, alpha=0.7, zorder=0)
-    ax.axvline(0, color="grey", linestyle="--", linewidth=0.8, alpha=0.7, zorder=0)
-
-    for gene, row in labeled.iterrows():
-        ax.annotate(
-            str(gene),
-            (row[x_col], row[y_col]),
-            xytext=(4, 4),
-            textcoords="offset points",
-            fontsize=8,
-            fontweight="bold",
-            color="#000000",
-            zorder=4,
-        )
-
-    ax.set_xlabel(x_label, fontsize=10)
-    ax.set_ylabel("Adult Injured PT vs. Adult PT (log2FoldChange)", fontsize=10)
-    ax.set_title(f"{x_label}\nvs. Adult iPT", fontsize=10.5)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-
-axes[0].legend(frameon=False, loc="upper left")
-plt.tight_layout()
-plt.savefig(out_path, bbox_inches="tight")
-plt.show()
+print(results["adult_iPT_vs_adult_PT"].head(10))
 
