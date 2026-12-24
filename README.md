@@ -143,6 +143,9 @@ Prepares GAMS of normalized log ATAC counts that are pseudobulked by sample for 
 **m03b_multiVI_injury_dev_genes.py**
 Plots logFC changes of genes as related to changes in RNA expression between adult PT and adult iPT, Fetal NPC or Fetal Intermediate, using the input from *m03a_multiVI_injury_dev_genes.py*. *Apptainer container used: pydeseq_version4.sif, Docker container: https://hub.docker.com/r/10jll/pydeseq/tags*
 
+**m03b_multiVI_injury_dev_chromatin.py**
+Plots logFC changes of chromatin accessibility as related to changes in epigenetic expression between adult PT and adult iPT, Fetal NPC or Fetal Intermediate, using the input from *m03a_multiVI_injury_dev_regions.py*. *Apptainer container used: pydeseq_version4.sif, Docker container: https://hub.docker.com/r/10jll/pydeseq/tags*
+
 # multiMap_analysis
 ### GWAS
 **01_convert_rds_GWAS_PMACS.R**
