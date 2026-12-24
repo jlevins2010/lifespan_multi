@@ -145,11 +145,11 @@ Plots logFC changes of genes as related to changes in RNA expression between adu
 
 # multiMap_analysis
 ### GWAS
-**convert_rds_GWAS_PMACS.R**
+**01_convert_rds_GWAS_PMACS.R**
 Uses output from m02_multiVI_export_to_R_GWAS.py to generate a seurat object, which is required to run scMultiMap. *Apptainer container used: scmultimap_version1.sif, Docker container: https://hub.docker.com/r/10jll/scmultimap/tags*
 
-**Credible_set_liftOver_PMACS.R**
+**02_Credible_set_liftOver_PMACS.R**
 Lifts over the multi-ancestry credible set from Liu et al from hg19 to hg38. *Apptainer container used: scmultimap_version1.sif, Docker container: https://hub.docker.com/r/10jll/scmultimap/tags*
 
-**01_generate_pairs_to_test_PMACS.R**
-Using lifted over credible set from Credible_set_liftOver_PMACS.R and peaks from convert_rds_GWAS_PMACS.R, this generates a list of gene-peak pairs to test. This script generates all gene peak links from a prescribed peak set to all genes with at least 
+**03_generate_pairs_to_test_PMACS.R**
+Using lifted over credible set from Credible_set_liftOver_PMACS.R and peaks from convert_rds_GWAS_PMACS.R, this generates a list of gene-peak pairs to test. This script generates all gene peak links from a prescribed peak set to all genes with at least 50 counts within the dataset that are within 500 kb of the peak. This is done for (a) all peaks that lie within a highly credible set, (b) peaks within 1kb of a highly credible set (c) all peaks within a highly credible set region (1kb padding), and (d) all peaks within a GWAS region.  *Apptainer container used: scmultimap_version1.sif, Docker container: https://hub.docker.com/r/10jll/scmultimap/tags*
