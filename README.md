@@ -153,3 +153,7 @@ Lifts over the multi-ancestry credible set from Liu et al from hg19 to hg38. *Ap
 
 **03_generate_pairs_to_test_PMACS.R**
 Using lifted over credible set from Credible_set_liftOver_PMACS.R and peaks from convert_rds_GWAS_PMACS.R, this generates a list of gene-peak pairs to test. This script generates all gene peak links from a prescribed peak set to all genes with at least 50 counts within the dataset that are within 500 kb of the peak. This is done for (a) all peaks that lie within a highly credible set, (b) peaks within 1kb of a highly credible set (c) all peaks within a highly credible set region (1kb padding), and (d) all peaks within a GWAS region.  *Apptainer container used: scmultimap_version1.sif, Docker container: https://hub.docker.com/r/10jll/scmultimap/tags*
+
+**04_test_gene_peak_links.R**
+Uses scMultiMap to iteratively test each gene peak combination 100 times recording p-adjusted value and test statistic for each test. *Apptainer container used: scmultimap_version1.sif, Docker container: https://hub.docker.com/r/10jll/scmultimap/tags*
+
